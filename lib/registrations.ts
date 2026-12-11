@@ -1,62 +1,66 @@
 
 export interface Registration {
-  id: string;
-  eventId: string;
-  eventTitle: string;
+    id: string;
+    eventId: string;
+    eventTitle: string;
 
-  fullName: string;
-  email: string;
-  phone: string;
-  institution: string;
-  studyProgram: string;
+    // Data peserta utama / ketua tim
+    fullName: string;
+    email: string;
+    phone: string;
 
-  participantType: "Individu" | "Tim";
-  teamName: string;
+    // Data tambahan
+    institution?: string;
+    studyProgram?: string;
 
-  motivation: string;
+    participantType: "Individu" | "Tim";
+    teamName: string;
 
-  fee: number;
-  registrationDate: string;
+    // Daftar anggota, tidak termasuk ketua tim
+    teamMembers: string[];
 
-  status: "Menunggu Verifikasi" | "Diterima" | "Ditolak";
+    fee: number;
+    registrationDate: string;
+
+    status: "Menunggu Verifikasi" | "Diterima" | "Ditolak";
 }
 
 const STORAGE_KEY = "daftarin_registrations";
 
 // Mengambil semua data pendaftaran
 export function getRegistrations(): Registration[] {
-  if (typeof window === "undefined") {
-    return [];
-  }
+    if (typeof window === "undefined") {
+        return [];
+    }
 
-  try {
-    const data = localStorage.getItem(STORAGE_KEY);
+    try {
+        const data = localStorage.getItem(STORAGE_KEY);
 
-    return data ? JSON.parse(data) : [];
-  } catch {
-    return [];
-  }
+        return data ? JSON.parse(data) : [];
+    } catch {
+        return [];
+    }
 }
 
 // Menyimpan pendaftaran baru
 export function saveRegistration(
-  registration: Registration
+    registration: Registration
 ): void {
-  const registrations = getRegistrations();
+    const registrations = getRegistrations();
 
-  registrations.unshift(registration);
+    registrations.unshift(registration);
 
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(registrations)
-  );
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(registrations)
+    );
 }
 
 // Mencari pendaftaran berdasarkan ID
 export function getRegistrationById(
-  id: string
+    id: string
 ): Registration | undefined {
-  return getRegistrations().find(
-    (registration) => registration.id === id
-  );
+    return getRegistrations().find(
+        (registration) => registration.id === id
+    );
 }

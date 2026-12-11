@@ -44,16 +44,16 @@ export default function FormPendaftaranPage() {
     const [participantType, setParticipantType] =
         useState<"Individu" | "Tim">("Individu");
 
+
     const [formData, setFormData] = useState({
         fullName: "",
         email: "",
         phone: "",
-        institution: "",
-        studyProgram: "",
         teamName: "",
-        motivation: "",
+        teamMembers: [""],
         agreement: false,
     });
+
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
@@ -108,11 +108,38 @@ export default function FormPendaftaranPage() {
         }));
     }
 
+
+    function handleMemberChange(index: number, value: string) {
+        setFormData((previous) => ({
+            ...previous,
+            teamMembers: previous.teamMembers.map((member, i) =>
+                i === index ? value : member
+            ),
+        }));
+    }
+
+    function addMember() {
+        setFormData((previous) => ({
+            ...previous,
+            teamMembers: [...previous.teamMembers, ""],
+        }));
+    }
+
+    function removeMember(index: number) {
+        setFormData((previous) => ({
+            ...previous,
+            teamMembers: previous.teamMembers.filter(
+                (_, i) => i !== index
+            ),
+        }));
+    }
+
+
+
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setError("");
 
-        // Pastikan data kompetisi tersedia
         if (!event) {
             setError("Kompetisi tidak ditemukan.");
             return;
@@ -123,13 +150,63 @@ export default function FormPendaftaranPage() {
             return;
         }
 
-        if (participantType === "Tim" && !formData.teamName.trim()) {
+        // Validasi nama
+        if (!formData.fullName.trim()) {
+            setError(
+                participantType === "Tim"
+                    ? "Nama ketua tim wajib diisi."
+                    : "Nama lengkap wajib diisi."
+            );
+            return;
+        }
+
+        // Validasi email
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(formData.email.trim())) {
+            setError("Format email tidak valid.");
+            return;
+        }
+
+        // Validasi WhatsApp
+        const phonePattern = /^[0-9+\-\s]{9,20}$/;
+
+        if (!phonePattern.test(formData.phone.trim())) {
+            setError("Nomor WhatsApp harus berisi 9–20 karakter.");
+            return;
+        }
+
+        // Validasi nama tim
+        if (
+            participantType === "Tim" &&
+            !formData.teamName.trim()
+        ) {
             setError("Nama tim wajib diisi.");
             return;
         }
 
+        // Validasi anggota tim
+        const members = formData.teamMembers
+            .map((member) => member.trim())
+            .filter((member) => member !== "");
+
+        if (participantType === "Tim" && members.length === 0) {
+            setError("Minimal harus ada satu anggota tim.");
+            return;
+        }
+
+        if (
+            participantType === "Tim" &&
+            members.length !== formData.teamMembers.length
+        ) {
+            setError("Lengkapi atau hapus kolom nama anggota yang kosong.");
+            return;
+        }
+
         if (!formData.agreement) {
-            setError("Silakan setujui syarat dan ketentuan terlebih dahulu.");
+            setError(
+                "Silakan setujui syarat dan ketentuan terlebih dahulu."
+            );
             return;
         }
 
@@ -141,16 +218,18 @@ export default function FormPendaftaranPage() {
             fullName: formData.fullName.trim(),
             email: formData.email.trim(),
             phone: formData.phone.trim(),
-            institution: formData.institution.trim(),
-            studyProgram: formData.studyProgram.trim(),
 
             participantType,
+
             teamName:
                 participantType === "Tim"
                     ? formData.teamName.trim()
                     : "",
 
-            motivation: formData.motivation.trim(),
+            teamMembers:
+                participantType === "Tim"
+                    ? members
+                    : [],
 
             fee: event.fee,
             registrationDate: new Date().toISOString(),
@@ -235,7 +314,7 @@ export default function FormPendaftaranPage() {
                         </Link>
 
                         <Link
-                            href="/kompetisi"
+                            href="/competitions"
                             className="mt-4 inline-block text-sm text-white/60 transition hover:text-white"
                         >
                             Kembali ke Kompetisi
@@ -262,7 +341,7 @@ export default function FormPendaftaranPage() {
 
                 {/* Back Button */}
                 <Link
-                    href={`/kompetisi/${event.id}`}
+                    href={`/competitions/${event.id}`}
                     className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white/70 transition hover:bg-white/20 hover:text-white"
                 >
                     <ArrowLeft size={16} />
@@ -291,124 +370,6 @@ export default function FormPendaftaranPage() {
                         onSubmit={handleSubmit}
                         className="space-y-6 lg:col-span-2"
                     >
-
-                        {/* Personal Information */}
-                        <section className="glass-panel rounded-3xl p-5 md:p-8">
-
-                            <div className="mb-6 flex items-center gap-3">
-                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
-                                    <UserRound className="text-white" size={21} />
-                                </div>
-
-                                <div>
-                                    <h2 className="font-semibold text-white">
-                                        Data Peserta
-                                    </h2>
-
-                                    <p className="text-xs text-white/50">
-                                        Masukkan informasi diri kamu.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-                                {/* Full Name */}
-                                <div className="md:col-span-2">
-                                    <label className="mb-2 block text-sm text-white/75">
-                                        Nama Lengkap *
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="fullName"
-                                        value={formData.fullName}
-                                        onChange={handleChange}
-                                        placeholder="Masukkan nama lengkap"
-                                        required
-                                        maxLength={100}
-                                        autoComplete="name"
-                                        className="form-input"
-                                    />
-                                </div>
-
-                                {/* Email */}
-                                <div>
-                                    <label className="mb-2 block text-sm text-white/75">
-                                        Email *
-                                    </label>
-
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        placeholder="nama@email.com"
-                                        required
-                                        maxLength={254}
-                                        autoComplete="email"
-                                        className="form-input"
-                                    />
-                                </div>
-
-                                {/* Phone */}
-                                <div>
-                                    <label className="mb-2 block text-sm text-white/75">
-                                        Nomor WhatsApp *
-                                    </label>
-
-                                    <input
-                                        type="tel"
-                                        name="phone"
-                                        value={formData.phone}
-                                        onChange={handleChange}
-                                        placeholder="08xxxxxxxxxx"
-                                        required
-                                        maxLength={20}
-                                        autoComplete="tel"
-                                        className="form-input"
-                                    />
-                                </div>
-
-                                {/* Institution */}
-                                <div>
-                                    <label className="mb-2 block text-sm text-white/75">
-                                        Universitas / Institusi *
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="institution"
-                                        value={formData.institution}
-                                        onChange={handleChange}
-                                        placeholder="Nama universitas"
-                                        required
-                                        maxLength={150}
-                                        autoComplete="organization"
-                                        className="form-input"
-                                    />
-                                </div>
-
-                                {/* Study Program */}
-                                <div>
-                                    <label className="mb-2 block text-sm text-white/75">
-                                        Program Studi *
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="studyProgram"
-                                        value={formData.studyProgram}
-                                        onChange={handleChange}
-                                        placeholder="Contoh: Teknik Informatika"
-                                        required
-                                        maxLength={100}
-                                        className="form-input"
-                                    />
-                                </div>
-
-                            </div>
-                        </section>
 
                         {/* Participant Type */}
                         <section className="glass-panel rounded-3xl p-5 md:p-8">
@@ -472,47 +433,215 @@ export default function FormPendaftaranPage() {
                             </div>
 
                             {/* Team Name */}
+
                             {participantType === "Tim" && (
-                                <div className="mt-5">
+                                <div className="mt-6 space-y-6">
+
+                                    {/* Nama Tim */}
+                                    <div>
+                                        <label className="mb-2 block text-sm text-white/75">
+                                            Nama Tim *
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            name="teamName"
+                                            value={formData.teamName}
+                                            onChange={handleChange}
+                                            placeholder="Masukkan nama tim"
+                                            required
+                                            maxLength={100}
+                                            className="form-input"
+                                        />
+                                    </div>
+
+                                    {/* Daftar Anggota */}
+                                    <div className="border-t border-white/10 pt-6">
+
+                                        <div className="mb-4">
+                                            <h3 className="font-semibold text-white">
+                                                Daftar Anggota Tim
+                                            </h3>
+
+                                            <p className="mt-1 text-xs text-white/50">
+                                                Masukkan nama anggota selain ketua tim.
+                                            </p>
+                                        </div>
+
+                                        <div className="space-y-4">
+
+                                            {formData.teamMembers.map((member, index) => (
+                                                <div
+                                                    key={index}
+                                                    className="flex items-center gap-3"
+                                                >
+                                                    <div className="flex-1">
+
+                                                        <label className="mb-2 block text-sm text-white/75">
+                                                            Nama Anggota {index + 1} *
+                                                        </label>
+
+                                                        <input
+                                                            type="text"
+                                                            value={member}
+                                                            onChange={(e) =>
+                                                                handleMemberChange(
+                                                                    index,
+                                                                    e.target.value
+                                                                )
+                                                            }
+                                                            placeholder={`Nama anggota ${index + 1}`}
+                                                            maxLength={100}
+                                                            required
+                                                            className="form-input"
+                                                        />
+
+                                                    </div>
+
+                                                    {formData.teamMembers.length > 1 && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeMember(index)}
+                                                            className="mt-7 rounded-xl border border-red-300/20 bg-red-400/10 px-4 py-3 text-sm text-red-200 transition hover:bg-red-400/20"
+                                                        >
+                                                            Hapus
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            ))}
+
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={addMember}
+                                            className="mt-5 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-medium text-white transition hover:bg-white/20"
+                                        >
+                                            + Tambah Anggota
+                                        </button>
+
+                                    </div>
+                                </div>
+                            )}
+
+                        </section>
+
+                        {/* Personal Information */}
+                        <section className="glass-panel rounded-3xl p-5 md:p-8">
+
+                            <div className="mb-6 flex items-center gap-3">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
+                                    <UserRound className="text-white" size={21} />
+                                </div>
+
+                                <div>
+                                    <h2 className="font-semibold text-white">
+                                        Data Peserta
+                                    </h2>
+
+                                    <p className="text-xs text-white/50">
+                                        Masukkan informasi diri kamu.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                                {/* Full Name */}
+                                <div className="md:col-span-2">
                                     <label className="mb-2 block text-sm text-white/75">
-                                        Nama Tim *
+                                        {participantType === "Tim"
+                                            ? "Nama Ketua Tim *"
+                                            : "Nama Lengkap *"}
                                     </label>
 
                                     <input
                                         type="text"
-                                        name="teamName"
-                                        value={formData.teamName}
+                                        name="fullName"
+                                        value={formData.fullName}
                                         onChange={handleChange}
-                                        placeholder="Masukkan nama tim"
+                                        placeholder="Masukkan nama lengkap"
+                                        required
+                                        maxLength={100}
+                                        autoComplete="name"
+                                        className="form-input"
+                                    />
+                                </div>
+
+                                {/* Email */}
+                                <div>
+                                    <label className="mb-2 block text-sm text-white/75">
+                                        Email *
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        placeholder="nama@email.com"
+                                        required
+                                        maxLength={254}
+                                        autoComplete="email"
+                                        className="form-input"
+                                    />
+                                </div>
+
+                                {/* Phone */}
+                                <div>
+                                    <label className="mb-2 block text-sm text-white/75">
+                                        Nomor WhatsApp *
+                                    </label>
+
+                                    <input
+                                        type="tel"
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        placeholder="08xxxxxxxxxx"
+                                        required
+                                        maxLength={20}
+                                        autoComplete="tel"
+                                        className="form-input"
+                                    />
+                                </div>
+
+                                {/* Institution */}
+                                <div>
+                                    <label className="mb-2 block text-sm text-white/75">
+                                        Email *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        name="institution"
+                                        onChange={handleChange}
+                                        placeholder="nama@email.com"
+                                        required
+                                        maxLength={150}
+                                        autoComplete="organization"
+                                        className="form-input"
+                                    />
+                                </div>
+
+                                {/* Study Program */}
+                                <div>
+                                    <label className="mb-2 block text-sm text-white/75">
+                                        Program Studi *
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        name="studyProgram"
+                                        onChange={handleChange}
+                                        placeholder="Contoh: Teknik Informatika"
                                         required
                                         maxLength={100}
                                         className="form-input"
                                     />
                                 </div>
-                            )}
 
-                            {/* Motivation */}
-                            <div className="mt-5">
-                                <label className="mb-2 block text-sm text-white/75">
-                                    Motivasi Mengikuti Kompetisi *
-                                </label>
-
-                                <textarea
-                                    name="motivation"
-                                    value={formData.motivation}
-                                    onChange={handleChange}
-                                    placeholder="Ceritakan alasan kamu mengikuti kompetisi ini..."
-                                    rows={4}
-                                    required
-                                    maxLength={1000}
-                                    className="form-input resize-none"
-                                />
-
-                                <p className="mt-2 text-right text-xs text-white/40">
-                                    {formData.motivation.length}/1000
-                                </p>
                             </div>
-
                         </section>
 
                         {/* Agreement */}

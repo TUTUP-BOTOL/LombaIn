@@ -135,7 +135,7 @@ export default function DetailKompetisiPage() {
 
               {isRegistrationOpen ? (
                 <Link
-                  href={`/competitions${event.id}/daftar`}
+                  href={`/competitions/${event.id}/daftar`}
                   className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-slate-900 transition duration-300 hover:scale-105 hover:bg-slate-200"
                 >
                   Daftar Sekarang
