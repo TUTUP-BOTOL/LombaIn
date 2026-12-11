@@ -25,10 +25,11 @@ import {
 } from "lucide-react";
 
 export default function DetailKompetisiPage() {
-  const params = useParams<{ id: string }>();
+  const params = useParams();
+  const id = params.id as string;
 
   const event = events.find(
-    (item) => item.id === params.id
+    (item) => item.id === id
   );
 
   if (!event) {
@@ -45,7 +46,7 @@ export default function DetailKompetisiPage() {
           </p>
 
           <Link
-            href="/kompetisi"
+            href="/competitions"
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-900"
           >
             <ArrowLeft size={16} />
@@ -85,7 +86,7 @@ export default function DetailKompetisiPage() {
 
         {/* Back Navigation */}
         <Link
-          href="/kompetisi"
+          href="/competitions"
           className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white/70 backdrop-blur-xl transition hover:bg-white/20 hover:text-white"
         >
           <ArrowLeft size={16} />
@@ -131,16 +132,14 @@ export default function DetailKompetisiPage() {
 
             <div className="mt-7 flex flex-wrap gap-3">
 
+
               {isRegistrationOpen ? (
-                <button
-                  onClick={() =>
-                    alert("Fitur pendaftaran akan diintegrasikan berikutnya.")
-                  }
-                  className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-slate-900 transition hover:scale-105 hover:bg-slate-200"
+                <Link
+                  href={`/competitions${event.id}/daftar`}
+                  className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-slate-900 transition duration-300 hover:scale-105 hover:bg-slate-200"
                 >
                   Daftar Sekarang
-                  <ArrowUpRight size={16} className="ml-2 inline" />
-                </button>
+                </Link>
               ) : (
                 <button
                   disabled
@@ -151,6 +150,16 @@ export default function DetailKompetisiPage() {
                     : "Pendaftaran Ditutup"}
                 </button>
               )}
+
+              <button
+                disabled
+                className="cursor-not-allowed rounded-full bg-white/20 px-7 py-3 text-sm font-semibold text-white/50"
+              >
+                {status.color === "blue"
+                  ? "Pendaftaran Belum Dibuka"
+                  : "Pendaftaran Ditutup"}
+              </button>
+
 
             </div>
           </div>

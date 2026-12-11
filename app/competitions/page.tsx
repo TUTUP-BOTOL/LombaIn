@@ -234,7 +234,7 @@ export default function KompetisiPage() {
 
               return (
                 <Link
-                  href={`/kompetisi/${event.id}`}
+                  href={`/competitions/${event.id}`}
                   key={event.id}
                   className="event-card group relative aspect-square overflow-hidden rounded-[24px] border border-white/20 bg-white/10 shadow-xl transition-all duration-500 hover:-translate-y-2 hover:border-white/40"
                   style={{
