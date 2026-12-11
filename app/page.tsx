@@ -1,251 +1,291 @@
 
-"use client";
-
-import { useMemo, useState } from "react";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import CompetitionCard, {
-  type Competition,
-} from "@/components/CompetitionCard";
 
-// Data kompetisi sementara
-const competitions: Competition[] = [
+const events = [
   {
     id: 1,
-    title: "Web Design Competition",
-    category: "Teknologi",
-    description: "Tunjukkan kreativitasmu dalam merancang website modern dan inovatif.",
-    date: "20 Januari 2027",
-    fee: "Rp50.000",
-    status: "Pendaftaran Dibuka",
-    color: "#4338ca",
+    title: "National Technology Festival 2027",
+    registrationOpen: "2026-12-01",
+    registrationClose: "2027-01-10",
+    eventDate: "2027-01-20",
+    fee: 25000,
+    image:
+      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800",
   },
   {
     id: 2,
-    title: "Business Plan Competition",
-    category: "Bisnis",
-    description: "Kembangkan ide bisnis kreatif menjadi solusi masa depan.",
-    date: "25 Januari 2027",
-    fee: "Rp35.000",
-    status: "Pendaftaran Dibuka",
-    color: "#0f766e",
+    title: "UI/UX Design Competition",
+    registrationOpen: "2026-12-05",
+    registrationClose: "2027-01-15",
+    eventDate: "2027-01-25",
+    fee: 50000,
+    image:
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800",
   },
   {
     id: 3,
-    title: "UI/UX Design Challenge",
-    category: "Teknologi",
-    description: "Buat pengalaman digital yang menarik dan mudah digunakan.",
-    date: "10 Februari 2027",
-    fee: "Gratis",
-    status: "Pendaftaran Dibuka",
-    color: "#7e22ce",
+    title: "Creative Digital Workshop",
+    registrationOpen: "2026-11-01",
+    registrationClose: "2026-12-01",
+    eventDate: "2027-01-05",
+    fee: 0,
+    image:
+      "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800",
   },
   {
     id: 4,
-    title: "National Essay Competition",
-    category: "Akademik",
-    description: "Sampaikan gagasan dan pemikiran kritismu melalui tulisan.",
-    date: "15 Februari 2027",
-    fee: "Rp25.000",
-    status: "Pendaftaran Dibuka",
-    color: "#b45309",
-  },
-  {
-    id: 5,
-    title: "Photography Competition",
-    category: "Seni",
-    description: "Abadikan cerita dan kreativitas melalui karya fotografi.",
-    date: "20 Februari 2027",
-    fee: "Rp20.000",
-    status: "Pendaftaran Dibuka",
-    color: "#be185d",
-  },
-  {
-    id: 6,
-    title: "Innovation Challenge",
-    category: "Teknologi",
-    description: "Ciptakan inovasi teknologi yang bermanfaat bagi masyarakat.",
-    date: "28 Februari 2027",
-    fee: "Gratis",
-    status: "Pendaftaran Dibuka",
-    color: "#0369a1",
+    title: "International Startup Conference",
+    registrationOpen: "2027-01-01",
+    registrationClose: "2027-02-10",
+    eventDate: "2027-02-20",
+    fee: 75000,
+    image:
+      "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800",
   },
 ];
 
-const categories = [
-  "Semua",
-  "Teknologi",
-  "Bisnis",
-  "Akademik",
-  "Seni",
-];
+function getRegistrationStatus(
+  registrationOpen: string,
+  registrationClose: string
+) {
+  const today = new Date().toISOString().slice(0, 10);
 
-export default function HomePage() {
-  const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("Semua");
+  if (today < registrationOpen) {
+    return {
+      label: "Belum Dibuka",
+      className: "bg-blue-400/20 text-blue-200 border-blue-300/30",
+    };
+  }
 
-  // Filter kompetisi berdasarkan pencarian dan kategori
-  const filteredCompetitions = useMemo(() => {
-    return competitions.filter((competition) => {
-      const matchesSearch =
-        competition.title.toLowerCase().includes(search.toLowerCase()) ||
-        competition.description.toLowerCase().includes(search.toLowerCase());
+  if (today <= registrationClose) {
+    return {
+      label: "Pendaftaran Dibuka",
+      className: "bg-emerald-400/20 text-emerald-200 border-emerald-300/30",
+    };
+  }
 
-      const matchesCategory =
-        selectedCategory === "Semua" ||
-        competition.category === selectedCategory;
+  return {
+    label: "Pendaftaran Ditutup",
+    className: "bg-red-400/20 text-red-200 border-red-300/30",
+  };
+}
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [search, selectedCategory]);
+function formatDate(date: string) {
+  return new Date(date + "T00:00:00").toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
 
+function formatPrice(price: number) {
+  if (price === 0) return "Gratis";
+
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(price);
+}
+
+export default function Home() {
   return (
-    <main className="min-h-screen bg-[#0b1120] text-white">
+    <main className="relative min-h-screen overflow-hidden px-4 pb-28 pt-4 md:px-8 md:pb-12">
+
+      {/* Background Decoration */}
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-slate-400/20 blur-[150px]" />
+        <div className="absolute -right-40 top-40 h-[500px] w-[500px] rounded-full bg-indigo-400/10 blur-[150px]" />
+        <div className="absolute bottom-0 left-1/3 h-[400px] w-[400px] rounded-full bg-blue-300/10 blur-[150px]" />
+      </div>
+
+      {/* Navbar */}
       <Navbar />
 
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -left-40 top-0 h-96 w-96 rounded-full bg-indigo-600/20 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-purple-600/15 blur-[120px]" />
+      <div className="mx-auto mt-8 max-w-[1400px]">
 
-        <div className="relative mx-auto max-w-7xl px-5 py-24 text-center md:py-32 lg:px-8">
+        {/* Hero Section */}
+        <section
+          className="hero-background glass-panel relative flex min-h-[430px] items-end overflow-hidden rounded-[30px] md:min-h-[510px] lg:items-center"
+          style={{
+            backgroundImage: `
+              linear-gradient(
+                90deg,
+                rgba(15, 18, 27, 0.95) 0%,
+                rgba(15, 18, 27, 0.72) 45%,
+                rgba(15, 18, 27, 0.08) 100%
+              ),
+              url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=1800')
+            `,
+          }}
+        >
+          <div className="relative z-10 max-w-2xl px-6 py-10 md:px-12 md:py-14">
 
-          <span className="inline-flex rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-2 text-xs font-semibold tracking-wide text-indigo-300">
-            PLATFORM INFORMASI KOMPETISI
-          </span>
-
-          <h1 className="mx-auto mt-7 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
-            Temukan Kompetisi,
-            <br />
-            <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
-              Raih Prestasimu.
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-slate-400 md:text-base">
-            Jelajahi berbagai kompetisi menarik dari berbagai bidang.
-            Temukan peluang, kembangkan kemampuan, dan tunjukkan
-            potensi terbaikmu bersama DaftarINhub.
-          </p>
-
-          <div className="mt-9 flex flex-wrap justify-center gap-4">
-            <a
-              href="#kompetisi"
-              className="rounded-xl bg-indigo-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/40 transition hover:bg-indigo-500"
-            >
-              Jelajahi Kompetisi →
-            </a>
-
-            <a
-              href="/competitions"
-              className="rounded-xl border border-white/15 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
-            >
-              Lihat Semua
-            </a>
-          </div>
-
-          {/* STATISTIK */}
-          <div className="mx-auto mt-16 grid max-w-2xl grid-cols-3 gap-4">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-lg">
-              <h3 className="text-2xl font-bold text-indigo-400">50+</h3>
-              <p className="mt-1 text-xs text-slate-400">Kompetisi</p>
+            <div className="mb-5 flex items-center gap-2">
+              <span className="rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs text-white/80 backdrop-blur-xl">
+                ✦ Featured Event
+              </span>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-lg">
-              <h3 className="text-2xl font-bold text-indigo-400">20+</h3>
-              <p className="mt-1 text-xs text-slate-400">Kategori</p>
+            <div className="mb-4 flex gap-2">
+              <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80">
+                Technology
+              </span>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80">
+                Conference
+              </span>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-lg">
-              <h3 className="text-2xl font-bold text-indigo-400">100+</h3>
-              <p className="mt-1 text-xs text-slate-400">Peluang</p>
-            </div>
-          </div>
-        </div>
-      </section>
+            <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight text-white md:text-6xl">
+              Discover
+              <br />
+              Amazing Events
+            </h1>
 
-      {/* COMPETITION SECTION */}
-      <section id="kompetisi" className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
-
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="text-sm font-semibold text-indigo-400">
-              TEMUKAN PELUANGMU
+            <p className="mt-5 max-w-md text-sm leading-7 text-white/65 md:text-base">
+              Find exciting events, develop your skills, meet new
+              people, and discover opportunities to grow.
             </p>
 
-            <h2 className="mt-2 text-3xl font-bold text-white">
-              Jelajahi Kompetisi
-            </h2>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <button className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-slate-900 shadow-xl transition hover:scale-105 hover:bg-slate-200">
+                Explore Events
+              </button>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Pilih kompetisi yang sesuai dengan minat dan kemampuanmu.
-            </p>
+              <button className="rounded-full border border-white/30 bg-white/10 px-7 py-3 text-sm font-medium text-white backdrop-blur-xl transition hover:bg-white/20">
+                Learn More
+              </button>
+            </div>
           </div>
+        </section>
 
-          <a
-            href="/competitions"
-            className="text-sm font-semibold text-indigo-400 transition hover:text-indigo-300"
-          >
-            Lihat semua kompetisi →
-          </a>
-        </div>
+        {/* Event Recommendations */}
+        <section id="movies" className="mt-10">
 
-        {/* SEARCH */}
-        <div className="mt-9">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari kompetisi yang kamu inginkan..."
-            aria-label="Cari kompetisi"
-            className="w-full rounded-xl border border-white/10 bg-[#151e30] px-5 py-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-          />
-        </div>
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <p className="mb-1 text-xs font-medium uppercase tracking-[3px] text-white/40">
+                Discover
+              </p>
 
-        {/* CATEGORY FILTER */}
-        <div className="mt-6 flex flex-wrap gap-3">
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setSelectedCategory(category)}
-              className={`rounded-full border px-5 py-2.5 text-sm font-medium transition ${
-                selectedCategory === category
-                  ? "border-indigo-500 bg-indigo-600 text-white"
-                  : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-indigo-400/50 hover:text-white"
-              }`}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
+              <h2 className="text-2xl font-semibold text-white md:text-3xl">
+                Recommended Events
+              </h2>
 
-        {/* COMPETITION CARDS */}
-        <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredCompetitions.length > 0 ? (
-            filteredCompetitions.map((competition) => (
-              <CompetitionCard
-                key={competition.id}
-                competition={competition}
-              />
-            ))
-          ) : (
-            <div className="col-span-full rounded-2xl border border-white/10 bg-[#151e30] px-5 py-16 text-center">
-              <h3 className="text-lg font-semibold text-white">
-                Kompetisi tidak ditemukan
-              </h3>
-              <p className="mt-2 text-sm text-slate-400">
-                Coba gunakan kata kunci atau kategori lainnya.
+              <p className="mt-2 text-sm text-white/50">
+                Temukan event menarik yang mungkin kamu sukai.
               </p>
             </div>
-          )}
-        </div>
 
-        <p className="mt-6 text-sm text-slate-500">
-          Menampilkan {filteredCompetitions.length} kompetisi.
-        </p>
-      </section>
+            <a
+              href="#movies"
+              className="rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs text-white/70 backdrop-blur-xl transition hover:bg-white/20 hover:text-white"
+            >
+              See all →
+            </a>
+          </div>
 
-      <Footer />
+          {/* Event Cards */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+            {events.map((event) => {
+              const status = getRegistrationStatus(
+                event.registrationOpen,
+                event.registrationClose
+              );
+
+              return (
+                <article
+                  key={event.id}
+                  className="event-card group relative aspect-square overflow-hidden rounded-[24px] border border-white/20 bg-white/10 shadow-xl backdrop-blur-xl transition duration-500 hover:-translate-y-2 hover:border-white/40"
+                  style={{
+                    backgroundImage: `
+                      linear-gradient(
+                        180deg,
+                        rgba(15, 18, 27, 0.05) 0%,
+                        rgba(15, 18, 27, 0.55) 40%,
+                        rgba(15, 18, 27, 0.97) 100%
+                      ),
+                      url('${event.image}')
+                    `,
+                  }}
+                >
+
+                  {/* Registration Status */}
+                  <div className="absolute right-3 top-3 z-10">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-medium backdrop-blur-xl sm:text-xs ${status.className}`}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                      {status.label}
+                    </span>
+                  </div>
+
+                  {/* Event Information */}
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+
+                    {/* Event Title */}
+                    <h3 className="line-clamp-2 text-base font-semibold leading-snug text-white sm:text-lg">
+                      {event.title}
+                    </h3>
+
+                    {/* Event Details */}
+                    <div className="mt-3 space-y-2 border-t border-white/20 pt-3">
+
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[10px] text-white/50 sm:text-xs">
+                          Buka Pendaftaran
+                        </span>
+                        <span className="text-right text-[10px] font-medium text-white/90 sm:text-xs">
+                          {formatDate(event.registrationOpen)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[10px] text-white/50 sm:text-xs">
+                          Tutup Pendaftaran
+                        </span>
+                        <span className="text-right text-[10px] font-medium text-white/90 sm:text-xs">
+                          {formatDate(event.registrationClose)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[10px] text-white/50 sm:text-xs">
+                          Tanggal Event
+                        </span>
+                        <span className="text-right text-[10px] font-medium text-white/90 sm:text-xs">
+                          {formatDate(event.eventDate)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 border-t border-white/20 pt-2">
+                        <span className="text-xs text-white/60">
+                          Biaya Pendaftaran
+                        </span>
+                        <span className="text-xs font-semibold text-white sm:text-sm">
+                          {formatPrice(event.fee)}
+                        </span>
+                      </div>
+
+                    </div>
+
+                  </div>
+                </article>
+              );
+            })}
+
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="mt-14 border-t border-white/10 py-6 text-center">
+          <p className="text-xs text-white/40">
+            © 2026 DaftarINhub. Designed with Liquid Glass Experience.
+          </p>
+        </footer>
+
+      </div>
     </main>
   );
 }

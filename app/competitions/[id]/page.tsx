@@ -1,298 +1,335 @@
 
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+"use client";
+
+import { useParams } from "next/navigation";
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
 
-const competitions = [
-  {
-    id: 1,
-    title: "Web Design Competition",
-    category: "Teknologi",
-    description:
-      "Tunjukkan kreativitasmu dalam merancang website modern dan inovatif. Kompetisi ini menjadi kesempatan untuk mengembangkan kemampuan desain, kreativitas, dan keterampilan dalam membangun website.",
-    date: "20 Januari 2027",
-    fee: "Rp50.000",
-    color: "#4338ca",
-    requirements: [
-      "Terbuka untuk mahasiswa dan pelajar.",
-      "Peserta wajib membuat karya website original.",
-      "Karya tidak boleh mengandung unsur plagiarisme.",
-      "Peserta wajib mengikuti seluruh ketentuan panitia.",
-    ],
-  },
-  {
-    id: 2,
-    title: "Business Plan Competition",
-    category: "Bisnis",
-    description:
-      "Kembangkan ide bisnis kreatif menjadi solusi masa depan melalui perencanaan bisnis yang inovatif dan memiliki potensi untuk dikembangkan.",
-    date: "25 Januari 2027",
-    fee: "Rp35.000",
-    color: "#0f766e",
-    requirements: [
-      "Terbuka untuk mahasiswa dan pelajar.",
-      "Ide bisnis harus original.",
-      "Proposal bisnis wajib dikumpulkan sesuai ketentuan.",
-      "Peserta wajib mengikuti seluruh ketentuan panitia.",
-    ],
-  },
-  {
-    id: 3,
-    title: "UI/UX Design Challenge",
-    category: "Teknologi",
-    description:
-      "Buat pengalaman digital yang menarik, inovatif, dan mudah digunakan melalui rancangan antarmuka serta pengalaman pengguna.",
-    date: "10 Februari 2027",
-    fee: "Gratis",
-    color: "#7e22ce",
-    requirements: [
-      "Terbuka untuk mahasiswa dan pelajar.",
-      "Desain harus merupakan karya original.",
-      "Peserta wajib mengumpulkan hasil desain.",
-      "Peserta wajib mengikuti ketentuan panitia.",
-    ],
-  },
-  {
-    id: 4,
-    title: "National Essay Competition",
-    category: "Akademik",
-    description:
-      "Sampaikan gagasan dan pemikiran kritismu melalui tulisan yang kreatif, informatif, dan bermanfaat.",
-    date: "15 Februari 2027",
-    fee: "Rp25.000",
-    color: "#b45309",
-    requirements: [
-      "Terbuka untuk mahasiswa dan pelajar.",
-      "Tulisan harus original.",
-      "Naskah mengikuti format yang ditentukan panitia.",
-      "Peserta wajib mengikuti ketentuan panitia.",
-    ],
-  },
-  {
-    id: 5,
-    title: "Photography Competition",
-    category: "Seni",
-    description:
-      "Abadikan cerita, kreativitas, dan keindahan melalui karya fotografi yang menarik dan memiliki pesan.",
-    date: "20 Februari 2027",
-    fee: "Rp20.000",
-    color: "#be185d",
-    requirements: [
-      "Terbuka untuk mahasiswa dan pelajar.",
-      "Foto merupakan karya original.",
-      "Peserta wajib mengumpulkan karya sesuai ketentuan.",
-      "Peserta wajib mengikuti ketentuan panitia.",
-    ],
-  },
-  {
-    id: 6,
-    title: "Innovation Challenge",
-    category: "Teknologi",
-    description:
-      "Ciptakan inovasi teknologi yang kreatif dan bermanfaat untuk memberikan solusi terhadap permasalahan masyarakat.",
-    date: "28 Februari 2027",
-    fee: "Gratis",
-    color: "#0369a1",
-    requirements: [
-      "Terbuka untuk mahasiswa dan pelajar.",
-      "Inovasi harus memiliki unsur kebaruan.",
-      "Peserta wajib menjelaskan konsep inovasi.",
-      "Peserta wajib mengikuti ketentuan panitia.",
-    ],
-  },
-];
+import Navbar from "@/components/Navbar";
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
+import {
+  events,
+  formatDate,
+  formatPrice,
+  getRegistrationStatus,
+} from "@/lib/events";
 
-export default async function CompetitionDetailPage({
-  params,
-}: Props) {
-  const { id } = await params;
+import {
+  ArrowLeft,
+  CalendarDays,
+  MapPin,
+  UserRound,
+  Wallet,
+  CheckCircle2,
+  Clock,
+  ArrowUpRight,
+} from "lucide-react";
 
-  const competition = competitions.find(
-    (item) => item.id === Number(id)
+export default function DetailKompetisiPage() {
+  const params = useParams<{ id: string }>();
+
+  const event = events.find(
+    (item) => item.id === params.id
   );
 
-  if (!competition) {
-    notFound();
+  if (!event) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
+        <div className="glass-panel max-w-md rounded-3xl p-8">
+          <h1 className="text-2xl font-bold text-white">
+            Kompetisi Tidak Ditemukan
+          </h1>
+
+          <p className="mt-3 text-sm text-white/60">
+            Kompetisi yang kamu cari tidak tersedia atau
+            mungkin sudah dihapus.
+          </p>
+
+          <Link
+            href="/kompetisi"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-900"
+          >
+            <ArrowLeft size={16} />
+            Kembali ke Kompetisi
+          </Link>
+        </div>
+      </main>
+    );
   }
 
-  // Memeriksa cookie login
-  const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+  const status = getRegistrationStatus(
+    event.registrationOpen,
+    event.registrationClose
+  );
 
-  // Tujuan setelah pengguna menekan tombol daftar
-  const registerUrl = `/register?competitionId=${competition.id}`;
+  const isRegistrationOpen = status.color === "green";
 
-  // Jika belum login, arahkan ke halaman login
-  const registerLink = token
-    ? registerUrl
-    : `/login?redirect=${encodeURIComponent(registerUrl)}`;
+  const statusStyle = {
+    green: "border-emerald-300/30 bg-emerald-400/20 text-emerald-200",
+    blue: "border-blue-300/30 bg-blue-400/20 text-blue-200",
+    red: "border-red-300/30 bg-red-400/20 text-red-200",
+  }[status.color];
 
   return (
-    <main className="min-h-screen bg-[#0b1120] text-white">
+    <main className="relative min-h-screen overflow-hidden px-4 pb-28 pt-4 md:px-8 md:pb-12">
 
+      {/* Background */}
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-slate-400/20 blur-[150px]" />
+        <div className="absolute -right-40 top-40 h-[500px] w-[500px] rounded-full bg-indigo-400/10 blur-[150px]" />
+      </div>
+
+      {/* Navbar */}
       <Navbar />
 
-      <section className="px-5 py-12 lg:px-8 lg:py-16">
+      <div className="mx-auto mt-8 max-w-[1200px]">
 
-        <div className="mx-auto max-w-7xl">
+        {/* Back Navigation */}
+        <Link
+          href="/kompetisi"
+          className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white/70 backdrop-blur-xl transition hover:bg-white/20 hover:text-white"
+        >
+          <ArrowLeft size={16} />
+          Kembali ke Kompetisi
+        </Link>
 
-          {/* TOMBOL KEMBALI */}
-          <Link
-            href="/competitions"
-            className="mb-8 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:border-indigo-500 hover:bg-indigo-500/10 hover:text-white"
-          >
-            ← Kembali ke Kompetisi
-          </Link>
+        {/* Hero Detail */}
+        <section
+          className="relative flex min-h-[380px] items-end overflow-hidden rounded-[30px] border border-white/20 bg-cover bg-center p-6 md:min-h-[480px] md:p-12"
+          style={{
+            backgroundImage: `
+              linear-gradient(
+                90deg,
+                rgba(15,18,27,0.95) 0%,
+                rgba(15,18,27,0.75) 50%,
+                rgba(15,18,27,0.25) 100%
+              ),
+              url('${event.image}')
+            `,
+          }}
+        >
+          <div className="relative z-10 max-w-2xl">
 
-          {/* BANNER */}
-          <div
-            className="relative flex min-h-64 items-center justify-center overflow-hidden rounded-3xl p-8 md:min-h-80"
-            style={{
-              background: `linear-gradient(135deg, ${competition.color}, #151e30)`,
-            }}
-          >
-            <div className="absolute inset-0 bg-black/10" />
-
-            <div className="relative text-center">
-              <span className="rounded-full border border-white/20 bg-black/20 px-4 py-2 text-sm backdrop-blur">
-                {competition.category}
+            <div className="mb-5 flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs text-white/80 backdrop-blur-xl">
+                {event.category}
               </span>
 
-              <h1 className="mt-6 text-3xl font-extrabold md:text-5xl">
-                {competition.title}
-              </h1>
+              <span
+                className={`rounded-full border px-4 py-2 text-xs backdrop-blur-xl ${statusStyle}`}
+              >
+                {status.label}
+              </span>
+            </div>
 
-              <p className="mt-4 text-sm text-white/80">
-                DAFTARINHUB COMPETITION
-              </p>
+            <h1 className="text-3xl font-bold leading-tight text-white md:text-5xl">
+              {event.title}
+            </h1>
+
+            <p className="mt-4 text-sm text-white/65">
+              Diselenggarakan oleh {event.organizer}
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+
+              {isRegistrationOpen ? (
+                <button
+                  onClick={() =>
+                    alert("Fitur pendaftaran akan diintegrasikan berikutnya.")
+                  }
+                  className="rounded-full bg-white px-7 py-3 text-sm font-semibold text-slate-900 transition hover:scale-105 hover:bg-slate-200"
+                >
+                  Daftar Sekarang
+                  <ArrowUpRight size={16} className="ml-2 inline" />
+                </button>
+              ) : (
+                <button
+                  disabled
+                  className="cursor-not-allowed rounded-full bg-white/20 px-7 py-3 text-sm font-semibold text-white/50"
+                >
+                  {status.color === "blue"
+                    ? "Pendaftaran Belum Dibuka"
+                    : "Pendaftaran Ditutup"}
+                </button>
+              )}
+
             </div>
           </div>
+        </section>
 
-          {/* DETAIL CONTENT */}
-          <div className="mt-10 grid gap-8 lg:grid-cols-3">
+        {/* Content */}
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
 
-            {/* INFORMASI UTAMA */}
-            <div className="space-y-8 lg:col-span-2">
+          {/* Left Content */}
+          <div className="space-y-6 lg:col-span-2">
 
-              <div className="rounded-2xl border border-white/10 bg-[#151e30] p-6 md:p-8">
-
-                <h2 className="text-2xl font-bold">
-                  Tentang Kompetisi
-                </h2>
-
-                <p className="mt-5 text-sm leading-8 text-slate-400 md:text-base">
-                  {competition.description}
-                </p>
-
-              </div>
-
-              {/* PERSYARATAN */}
-              <div className="rounded-2xl border border-white/10 bg-[#151e30] p-6 md:p-8">
-
-                <h2 className="text-2xl font-bold">
-                  Persyaratan Peserta
-                </h2>
-
-                <ul className="mt-6 space-y-4">
-
-                  {competition.requirements.map(
-                    (requirement, index) => (
-                      <li
-                        key={index}
-                        className="flex items-start gap-3 text-sm leading-relaxed text-slate-400"
-                      >
-                        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold text-indigo-400">
-                          {index + 1}
-                        </span>
-
-                        {requirement}
-                      </li>
-                    )
-                  )}
-
-                </ul>
-
-              </div>
-
-            </div>
-
-            {/* SIDEBAR INFORMASI */}
-            <aside className="h-fit rounded-2xl border border-white/10 bg-[#151e30] p-6">
-
-              <h2 className="text-xl font-bold">
-                Informasi Kompetisi
+            {/* Description */}
+            <section className="glass-panel rounded-3xl p-6 md:p-8">
+              <h2 className="text-xl font-semibold text-white">
+                Tentang Kompetisi
               </h2>
 
-              <div className="mt-6 space-y-6">
+              <p className="mt-4 text-sm leading-8 text-white/65">
+                {event.description}
+              </p>
+            </section>
+
+            {/* Requirements */}
+            <section className="glass-panel rounded-3xl p-6 md:p-8">
+              <h2 className="text-xl font-semibold text-white">
+                Persyaratan Peserta
+              </h2>
+
+              <div className="mt-5 space-y-4">
+                {event.requirements.map((requirement, index) => (
+                  <div
+                    key={index}
+                    className="flex items-start gap-3"
+                  >
+                    <CheckCircle2
+                      size={18}
+                      className="mt-0.5 shrink-0 text-emerald-200"
+                    />
+
+                    <p className="text-sm leading-6 text-white/70">
+                      {requirement}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Organizer */}
+            <section className="glass-panel rounded-3xl p-6 md:p-8">
+              <h2 className="text-xl font-semibold text-white">
+                Penyelenggara
+              </h2>
+
+              <div className="mt-5 flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15">
+                  <UserRound size={22} className="text-white" />
+                </div>
 
                 <div>
-                  <p className="text-sm text-slate-500">
-                    Kategori
+                  <p className="text-sm font-medium text-white">
+                    {event.organizer}
                   </p>
-                  <p className="mt-1 font-semibold text-white">
-                    {competition.category}
+
+                  <p className="mt-1 text-xs text-white/50">
+                    Organisasi penyelenggara
                   </p>
                 </div>
+              </div>
+            </section>
+          </div>
 
-                <div className="border-t border-white/10 pt-5">
-                  <p className="text-sm text-slate-500">
-                    Tanggal Pelaksanaan
-                  </p>
-                  <p className="mt-1 font-semibold text-white">
-                    {competition.date}
-                  </p>
+          {/* Right Sidebar */}
+          <aside className="space-y-6">
+
+            {/* Registration Information */}
+            <section className="glass-panel rounded-3xl p-6">
+              <h2 className="text-lg font-semibold text-white">
+                Informasi Pendaftaran
+              </h2>
+
+              <div className="mt-6 space-y-5">
+
+                <div className="flex gap-3">
+                  <CalendarDays size={19} className="shrink-0 text-white/60" />
+
+                  <div>
+                    <p className="text-xs text-white/50">
+                      Buka Pendaftaran
+                    </p>
+
+                    <p className="mt-1 text-sm font-medium text-white">
+                      {formatDate(event.registrationOpen)}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="border-t border-white/10 pt-5">
-                  <p className="text-sm text-slate-500">
-                    Biaya Pendaftaran
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-indigo-400">
-                    {competition.fee}
-                  </p>
+                <div className="flex gap-3">
+                  <Clock size={19} className="shrink-0 text-white/60" />
+
+                  <div>
+                    <p className="text-xs text-white/50">
+                      Tutup Pendaftaran
+                    </p>
+
+                    <p className="mt-1 text-sm font-medium text-white">
+                      {formatDate(event.registrationClose)}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="border-t border-white/10 pt-5">
-                  <p className="text-sm text-slate-500">
-                    Status Pendaftaran
-                  </p>
-                  <p className="mt-2 inline-flex rounded-full bg-green-500/10 px-3 py-1.5 text-xs font-semibold text-green-400">
-                    ● Pendaftaran Dibuka
-                  </p>
+                <div className="flex gap-3">
+                  <CalendarDays size={19} className="shrink-0 text-white/60" />
+
+                  <div>
+                    <p className="text-xs text-white/50">
+                      Pelaksanaan Event
+                    </p>
+
+                    <p className="mt-1 text-sm font-medium text-white">
+                      {formatDate(event.eventDate)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex gap-3">
+                  <MapPin size={19} className="shrink-0 text-white/60" />
+
+                  <div>
+                    <p className="text-xs text-white/50">
+                      Lokasi
+                    </p>
+
+                    <p className="mt-1 text-sm font-medium text-white">
+                      {event.location}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 border-t border-white/15 pt-5">
+                  <Wallet size={19} className="shrink-0 text-white/60" />
+
+                  <div>
+                    <p className="text-xs text-white/50">
+                      Biaya Pendaftaran
+                    </p>
+
+                    <p className="mt-1 text-lg font-bold text-white">
+                      {formatPrice(event.fee)}
+                    </p>
+                  </div>
                 </div>
 
               </div>
+            </section>
 
-              {/* TOMBOL DAFTAR */}
-              <Link
-                href={registerLink}
-                className="mt-8 block rounded-xl bg-indigo-600 px-5 py-4 text-center text-sm font-bold text-white transition hover:bg-indigo-500"
-              >
-                Daftar Sekarang →
-              </Link>
+            {/* Registration Status */}
+            <section className="glass-panel rounded-3xl p-6">
+              <h3 className="text-sm font-semibold text-white">
+                Status Kompetisi
+              </h3>
 
-              <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
-                {token
-                  ? "Kamu sudah login dan dapat melanjutkan pendaftaran."
-                  : "Silakan masuk terlebih dahulu untuk mendaftar kompetisi."}
-              </p>
+              <div className={`mt-4 rounded-2xl border p-4 ${statusStyle}`}>
+                <p className="text-sm font-semibold">
+                  {status.label}
+                </p>
 
-            </aside>
+                <p className="mt-2 text-xs leading-5 opacity-80">
+                  {status.color === "green"
+                    ? "Pendaftaran sedang berlangsung. Kamu bisa mendaftar sekarang."
+                    : status.color === "blue"
+                      ? "Pendaftaran belum dimulai. Pantau informasi terbaru dari penyelenggara."
+                      : "Masa pendaftaran kompetisi ini telah berakhir."}
+                </p>
+              </div>
+            </section>
 
-          </div>
-
+          </aside>
         </div>
-
-      </section>
-
-      <Footer />
-
+      </div>
     </main>
   );
 }
